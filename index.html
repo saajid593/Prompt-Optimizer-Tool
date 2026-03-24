@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prompt Optimizer</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="container header-inner">
+      <div class="logo-icon">⚡</div>
+      <h1 class="logo-text"><span class="text-primary glow-text">Prompt</span> Optimizer</h1>
+      <span class="version-badge">v1.0</span>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="container">
+
+      <!-- Hero -->
+      <div class="hero">
+        <h2>Turn basic prompts into <span class="text-primary glow-text">powerful</span> ones</h2>
+        <p>Paste your rough prompt below and get an optimized version with role, structure, constraints, and format — instantly.</p>
+      </div>
+
+      <!-- Input -->
+      <div class="editor-card">
+        <div class="editor-toolbar">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+          <span class="toolbar-filename">input.prompt</span>
+        </div>
+        <textarea id="promptInput" placeholder="Write a blog post about AI..."></textarea>
+      </div>
+
+      <div class="btn-wrapper">
+        <button class="btn-glow" id="optimizeBtn" onclick="optimizePrompt()">
+          <span id="btnText">✨ Optimize Prompt →</span>
+        </button>
+      </div>
+
+      <!-- Results -->
+      <div id="results" class="results hidden">
+
+        <!-- Improved Prompt -->
+        <div class="output-card">
+          <div class="output-header">
+            <div class="output-title-group">
+              <span class="output-title">✨ Improved Prompt</span>
+              <span class="output-filename">optimized.prompt</span>
+            </div>
+            <button class="copy-btn" onclick="copyText('improvedOutput', this)">📋 Copy</button>
+          </div>
+          <div class="output-body">
+            <pre id="improvedOutput"></pre>
+          </div>
+        </div>
+
+        <!-- Why It's Better -->
+        <div class="output-card">
+          <div class="output-header">
+            <div class="output-title-group">
+              <span class="output-title">🔍 Why It's Better</span>
+              <span class="output-filename">analysis.md</span>
+            </div>
+            <button class="copy-btn" onclick="copyText('reasonsOutput', this)">📋 Copy</button>
+          </div>
+          <div class="output-body">
+            <ul id="reasonsOutput"></ul>
+          </div>
+        </div>
+
+        <!-- Example Output -->
+        <div class="output-card">
+          <div class="output-header">
+            <div class="output-title-group">
+              <span class="output-title">📄 Example Output</span>
+              <span class="output-filename">example.md</span>
+            </div>
+            <button class="copy-btn" onclick="copyText('exampleOutput', this)">📋 Copy</button>
+          </div>
+          <div class="output-body">
+            <pre id="exampleOutput"></pre>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>prompt-optimizer v1.0</span>
+      <span>Built with <span class="text-primary">⚡</span> prompt engineering</span>
+    </div>
+  </footer>
+
+  <script>
+    function extractRole(text) {
+      const map = {
+        write: "writer and content strategist",
+        code: "software engineer",
+        market: "marketing strategist",
+        design: "UX/UI designer",
+        data: "data analyst",
+        email: "business communication specialist",
+        blog: "content writer and SEO specialist",
+        product: "product manager",
+        sale: "sales strategist",
+        explain: "technical communicator",
+        summarize: "research analyst",
+        analyze: "analytical thinker"
+      };
+      const lower = text.toLowerCase();
+      for (const [key, role] of Object.entries(map)) {
+        if (lower.includes(key)) return role;
+      }
+      return "specialist in this domain";
+    }
+
+    function getExample(text) {
+      const lower = text.toLowerCase();
+      if (lower.includes("blog") || lower.includes("write")) {
+        return "## The Future of Remote Work in 2025\n\nRemote work has evolved from a pandemic necessity to a strategic advantage...\n\n### Key Trends\n- Hybrid-first policies are becoming the default\n- AI-powered collaboration tools are reducing meeting fatigue\n- Results-based management is replacing time tracking";
+      }
+      if (lower.includes("email")) {
+        return "Subject: Quick Follow-up — Next Steps for Q2 Launch\n\nHi Sarah,\n\nThank you for the productive meeting yesterday. Here are the agreed next steps:\n\n1. Design review — Due Friday\n2. Content finalization — Due next Monday\n3. Stakeholder sign-off — By March 30\n\nLet me know if anything needs adjusting.";
+      }
+      if (lower.includes("code") || lower.includes("function")) {
+        return "function debounce(fn, delay) {\n  let timeoutId;\n  return (...args) => {\n    clearTimeout(timeoutId);\n    timeoutId = setTimeout(() => fn(...args), delay);\n  };\n}";
+      }
+      return "### Overview\nA clear, actionable summary addressing the core request.\n\n### Key Points\n- Point 1: Detailed insight with supporting context\n- Point 2: Practical recommendation\n- Point 3: Forward-looking consideration\n\n### Next Steps\n1. Implement the primary recommendation\n2. Measure results after 2 weeks\n3. Iterate based on findings";
+    }
+
+    function optimizePrompt() {
+      const input = document.getElementById("promptInput").value.trim();
+      if (!input) return;
+
+      const btn = document.getElementById("optimizeBtn");
+      const btnText = document.getElementById("btnText");
+      btn.disabled = true;
+      btnText.textContent = "⏳ Optimizing...";
+
+      setTimeout(() => {
+        let improved = input;
+        const reasons = [];
+        const lower = input.toLowerCase();
+
+        if (!lower.includes("you are") && !lower.includes("act as")) {
+          improved = "You are an expert " + extractRole(input) + ". " + improved;
+          reasons.push("🎭 Added an expert role for more authoritative responses");
+        }
+        if (!lower.includes("specific") && !lower.includes("detailed") && !lower.includes("step")) {
+          improved += "\n\nProvide a detailed, structured response with clear sections.";
+          reasons.push("📐 Added structure requirements for organized output");
+        }
+        if (!lower.includes("format") && !lower.includes("markdown")) {
+          improved += "\n\nFormat the response using markdown with headers and bullet points.";
+          reasons.push("📋 Added output format constraints for consistency");
+        }
+        if (input.length < 50) {
+          improved += "\n\nKeep the response concise but comprehensive — prioritize actionable insights.";
+          reasons.push("⚡ Added conciseness constraint to avoid fluff");
+        }
+        if (!lower.includes("example")) {
+          improved += "\n\nInclude a practical example to illustrate key points.";
+          reasons.push("💡 Requested examples for better understanding");
+        }
+
+        document.getElementById("improvedOutput").textContent = improved;
+
+        const reasonsList = document.getElementById("reasonsOutput");
+        reasonsList.innerHTML = "";
+        reasons.forEach(r => {
+          const li = document.createElement("li");
+          li.innerHTML = '<span class="text-primary">›</span> ' + r;
+          reasonsList.appendChild(li);
+        });
+
+        document.getElementById("exampleOutput").textContent = getExample(input);
+
+        document.getElementById("results").classList.remove("hidden");
+        btn.disabled = false;
+        btnText.textContent = "✨ Optimize Prompt →";
+      }, 800);
+    }
+
+    function copyText(elementId, button) {
+      const text = document.getElementById(elementId).textContent;
+      navigator.clipboard.writeText(text);
+      const original = button.textContent;
+      button.textContent = "✅ Copied";
+      button.classList.add("copied");
+      setTimeout(() => {
+        button.textContent = original;
+        button.classList.remove("copied");
+      }, 2000);
+    }
+  </script>
+
+</body>
+</html>
